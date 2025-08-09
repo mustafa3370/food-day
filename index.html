@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>نظام غذائي - 21 يوم (قائمة متابعة)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap');
+
+        :root {
+            --bg: linear-gradient(135deg, #f0f4ff, #e8f0fe);
+            --card: #fff;
+            --accent: #4f46e5;
+            --accent-light: #eef2ff;
+            --muted: #64748b;
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: #111;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin: 0 0 8px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .meta {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .progress {
+            background: var(--accent-light);
+            border-radius: 12px;
+            height: 14px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress>span {
+            display: block;
+            height: 100%;
+            background: var(--accent);
+            width: 0;
+            transition: width 0.4s ease;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        button.ghost {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .days {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+
+        .day {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .day:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .day-title {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--accent);
+        }
+
+        .items {
+            margin-top: 12px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .item {
+            background: var(--accent-light);
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type=checkbox] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+
+        label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>نظام غذائي - 21 يوم (قائمة متابعة)</h1>
+            <div class="meta">ابدأ الخطة من اليوم وعلّم ✓ على كل بند — يتم حفظ تقدمك تلقائيًا في المتصفح</div>
+            <div class="progress"><span id="bar"></span></div>
+        </header>
+
+        <div class="controls">
+            <button id="reset" class="ghost">🔄 إعادة تعيين الكل</button>
+            <button id="markAll" class="primary">✅ تعليم كل بنود اليوم</button>
+        </div>
+
+        <main class="days" id="days"></main>
+
+        <footer>تم تصميم هذه الصفحة لتتبع تنفيذ النظام الغذائي بطريقة عصرية وأنيقة</footer>
+    </div>
+
+    <script>
+        const templateItems = [
+            '🍳 الإفطار: 2 بيض مسلوق أو أومليت بدون زيت',
+            '🍞 1 توست بني أو 3 ملاعق شوفان بالماء',
+            '🥗 سلطة (خيار + طماطم + خس)',
+            '☕ شاي أخضر أو قهوة بدون سكر',
+            '🍎 سناك: ثمرة فاكهة',
+            '🍗 الغداء: صدر دجاج أو تونة أو 150جم لحم',
+            '🍚 نشويات: 5 ملاعق أرز أو رغيف بلدي صغير',
+            '🥒 سناك مسائي: زبادي لايت أو خيار + جزرة',
+            '🥗 العشاء: زبادي + ثمرة فاكهة أو شوربة خضار',
+            '🏃‍♂️ نشاط يومي: 30 دقيقة مشي أو تمارين منزلية'
+        ];
+
+        const DAYS = 21;
+        const storageKey = 'diet21_modern';
+
+        function createPlan() {
+            const start = new Date();
+            return Array.from({ length: DAYS }, (_, i) => ({
+                date: new Date(start.getTime() + i * 86400000).toLocaleDateString('ar-EG'),
+                items: templateItems.map(() => false)
+            }));
+        }
+
+        function save(plan) {
+            localStorage.setItem(storageKey, JSON.stringify(plan));
+            updateProgress(plan);
+        }
+
+        function load() {
+            const raw = localStorage.getItem(storageKey);
+            return raw ? JSON.parse(raw) : createPlan();
+        }
+
+        let plan = load();
+        const daysEl = document.getElementById('days');
+
+        function render() {
+            daysEl.innerHTML = '';
+            plan.forEach((day, di) => {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day';
+                dayCard.innerHTML = `<div class="day-title">اليوم ${di + 1} — ${day.date}</div>`;
+
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'items';
+                day.items.forEach((checked, ii) => {
+                    const id = `d${di}_i${ii}`;
+                    const item = document.createElement('div');
+                    item.className = 'item';
+                    item.innerHTML = `<input type="checkbox" id="${id}" data-day="${di}" data-idx="${ii}" ${checked ? 'checked' : ''}><label for="${id}">${templateItems[ii]}</label>`;
+                    itemsDiv.appendChild(item);
+                });
+                dayCard.appendChild(itemsDiv);
+                daysEl.appendChild(dayCard);
+            });
+
+            document.querySelectorAll('input[type=checkbox]').forEach(cb => {
+                cb.addEventListener('change', e => {
+                    const d = +e.target.dataset.day, idx = +e.target.dataset.idx;
+                    plan[d].items[idx] = e.target.checked;
+                    save(plan);
+                });
+            });
+            updateProgress(plan);
+        }
+
+        function updateProgress(plan) {
+            const total = plan.reduce((a, d) => a + d.items.length, 0);
+            const done = plan.reduce((a, d) => a + d.items.filter(Boolean).length, 0);
+            document.getElementById('bar').style.width = (done / total * 100) + '%';
+        }
+
+        document.getElementById('reset').addEventListener('click', () => {
+            if (confirm('هل تريد إعادة تعيين كل العلامات؟')) {
+                plan = createPlan();
+                save(plan);
+                render();
+            }
+        });
+
+        document.getElementById('markAll').addEventListener('click', () => {
+            plan[0].items = plan[0].items.map(() => true);
+            save(plan);
+            render();
+        });
+
+        render();
+    </script>
+</body>
+
+</html>
